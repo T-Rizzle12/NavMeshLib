@@ -17,7 +17,7 @@ namespace NavMeshLib
     {
         public const string PLUGIN_GUID = "T-Rizzle.NavMeshLib";
         public const string PLUGIN_NAME = "NavMeshLib";
-        public const string PLUGIN_VERSION = "3.2.3";
+        public const string PLUGIN_VERSION = "3.2.4";
     }
 
     [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
@@ -38,6 +38,11 @@ namespace NavMeshLib
             "ColdOpen2",
             "MainMenu"
         };
+
+        /// <summary>
+        /// Just a hashset that keeps track of all of the prefabs we have already modified.
+        /// </summary>
+        private static readonly HashSet<UnityEngine.Object> modifiedPrefabs = new HashSet<UnityEngine.Object>();
 
         private void Awake()
         {
@@ -102,7 +107,6 @@ namespace NavMeshLib
             if (prefabs == null || prefabs.Length == 0) return;
 
             // Flag for if we successfully added what we wanted
-            bool replaced = false;
             try
             {
                 // Loop through all prefabs
@@ -111,6 +115,7 @@ namespace NavMeshLib
                     // Can't use **is VehicleController** because it will return true for all subclasses, we only want the base class.
                     var vehicle = prefabs[i];
                     if (vehicle != null
+                        && !modifiedPrefabs.Contains(vehicle)
                         && vehicle.GetType() == typeof(VehicleController)
                         && !vehicle.gameObject.scene.IsValid())
                     {
@@ -124,7 +129,7 @@ namespace NavMeshLib
                         NavMeshUtil.CopyOffMeshLinks(vehicle.gameObject);
 
                         // Mark it as updated
-                        replaced = true;
+                        modifiedPrefabs.Add(vehicle);
                         Plugin.LogInfo("Added NavMeshSurface to Company Cruiser Prefab!");
                     }
                 }
@@ -132,15 +137,6 @@ namespace NavMeshLib
             catch (Exception e)
             {
                 Plugin.LogError($"An error occured when attempting to edit Company Cruiser Prefab. \n Error: {e}");
-            }
-            finally
-            {
-                // Check if we succeded
-                if (replaced)
-                {
-                    // Remove our hook as our work here is done
-                    SceneManager.sceneLoaded -= OnSceneLoaded_CompanyCruiser;
-                }
             }
         }
 
@@ -151,7 +147,6 @@ namespace NavMeshLib
             if (prefabs == null || prefabs.Length == 0) return;
 
             // Flag for if we successfully added what we wanted
-            bool replaced = false;
             try
             {
                 // Loop through all prefabs
@@ -160,6 +155,7 @@ namespace NavMeshLib
                     // We check for MineshaftElevatorController to account for modded elevators that may inherit from the base class.
                     var mineshaftElevator = prefabs[i];
                     if (mineshaftElevator != null
+                        && !modifiedPrefabs.Contains(mineshaftElevator)
                         && !mineshaftElevator.gameObject.scene.IsValid())
                     {
                         // Add a custom NavMeshSurface with our custom agent ID
@@ -172,7 +168,7 @@ namespace NavMeshLib
                         NavMeshUtil.CopyOffMeshLinks(mineshaftElevator.gameObject);
 
                         // Mark it as updated
-                        replaced = true;
+                        modifiedPrefabs.Add(mineshaftElevator);
                         Plugin.LogInfo("Added NavMeshSurface to Mineshaft Elevator Prefab!");
                     }
                 }
@@ -180,15 +176,6 @@ namespace NavMeshLib
             catch (Exception e)
             {
                 Plugin.LogError($"An error occured when attempting to edit Mineshaft Elevator Prefab. \n Error: {e}");
-            }
-            finally
-            {
-                // Check if we succeded
-                if (replaced)
-                {
-                    // Remove our hook as our work here is done
-                    SceneManager.sceneLoaded -= OnSceneLoaded_MineshaftElevator;
-                }
             }
         }
 

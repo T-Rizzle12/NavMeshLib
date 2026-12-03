@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2.4 - 2026-12-3
+- Fixed some issues where some mods could load their prefabs earlier or later than expected which would break the auto NavMeshSurface and NavMeshLink creation hooks.
+
 ## 3.2.3 - 2026-11-4
 - The PathfindingLib dev has fixed the bug regarding disabled BuildNavMesh calls causing a thread deadlock. So, the hack regarding the bug has been removed.
 
